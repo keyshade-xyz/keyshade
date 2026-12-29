@@ -30,7 +30,10 @@ export class MailService implements IMailService {
     this.transporter = createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT),
-      secure: process.env.SMTP_SECURE,
+      // process.env is typed with the parsed schema output (boolean), but at
+      // runtime it holds the raw string, so "false" would be truthy if passed
+      // directly. Matches the SMTP_SECURE parsing in env.schema.ts.
+      secure: String(process.env.SMTP_SECURE) === 'true',
       auth: {
         user: process.env.SMTP_EMAIL_ADDRESS,
         pass: process.env.SMTP_PASSWORD
